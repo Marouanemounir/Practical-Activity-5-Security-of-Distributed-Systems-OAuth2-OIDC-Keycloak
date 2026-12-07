@@ -1,12 +1,15 @@
 # Keycloak 19 in development mode (embedded H2 database).
 # The admin account is created at first start from KEYCLOAK_ADMIN / KEYCLOAK_ADMIN_PASSWORD.
+# bdcc-realm.json is imported at startup: clients, USER/ADMIN roles and the demo users.
 services:
   keycloak:
     image: quay.io/keycloak/keycloak:19.0.3
     container_name: keycloak19
-    command: start-dev
+    command: start-dev --import-realm
     environment:
       KEYCLOAK_ADMIN: ${KEYCLOAK_ADMIN:-admin}
       KEYCLOAK_ADMIN_PASSWORD: ${KEYCLOAK_ADMIN_PASSWORD:-admin}
     ports:
       - "8080:8080"
+    volumes:
+      - ./bdcc-realm.json:/opt/keycloak/data/import/bdcc-realm.json:ro
