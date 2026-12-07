@@ -1,0 +1,12 @@
+# Keycloak 19 in development mode (embedded H2 database).
+# The admin account is created at first start from KEYCLOAK_ADMIN / KEYCLOAK_ADMIN_PASSWORD.
+services:
+  keycloak:
+    image: quay.io/keycloak/keycloak:19.0.3
+    container_name: keycloak19
+    command: start-dev
+    environment:
+      KEYCLOAK_ADMIN: ${KEYCLOAK_ADMIN:-admin}
+      KEYCLOAK_ADMIN_PASSWORD: ${KEYCLOAK_ADMIN_PASSWORD:-admin}
+    ports:
+      - "8080:8080"

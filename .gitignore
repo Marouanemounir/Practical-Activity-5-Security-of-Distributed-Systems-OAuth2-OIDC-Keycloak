@@ -17,3 +17,6 @@ dist/
 # Local env / secrets
 .env
 *.local
+
+# Tooling
+.playwright-mcp/
