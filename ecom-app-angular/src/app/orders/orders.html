@@ -1,0 +1,32 @@
+<div class="card">
+  <div class="card-header"><i class="bi bi-receipt"></i> Orders</div>
+  <div class="card-body">
+    @if (errorMessage()) {
+      <div class="alert alert-danger">{{ errorMessage() }}</div>
+    }
+    <table class="table table-hover align-middle mb-0">
+      <thead>
+        <tr><th>ID</th><th>Date</th><th>State</th><th>Items</th><th class="text-end">Total</th><th></th></tr>
+      </thead>
+      <tbody>
+        @for (o of orders(); track o.id) {
+          <tr>
+            <td class="text-muted small">{{ o.id }}</td>
+            <td>{{ o.date | date: 'dd/MM/yyyy' }}</td>
+            <td>
+              <span class="badge"
+                    [class.text-bg-warning]="o.state === 'PENDING'"
+                    [class.text-bg-success]="o.state === 'DELIVERED'"
+                    [class.text-bg-secondary]="o.state === 'CANCELED'">{{ o.state }}</span>
+            </td>
+            <td>{{ o.productItems.length }}</td>
+            <td class="text-end">{{ o.total | currency: 'MAD ' }}</td>
+            <td class="text-end">
+              <button class="btn btn-sm btn-outline-primary" (click)="openOrder(o)">Details</button>
+            </td>
+          </tr>
+        }
+      </tbody>
+    </table>
+  </div>
+</div>
