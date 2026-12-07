@@ -1,0 +1,472 @@
+{
+  "info": {
+    "_postman_id": "b942fc4f-433a-4e3a-8750-870e62e4b3db",
+    "name": "Keycloak 19 - OAuth2 / OIDC flows (bdcc-realm)",
+    "description": "Practical Activity 5 - Part 1. Tests of the OAuth2 grant types exposed by Keycloak on the bdcc-realm.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "item": [
+    {
+      "name": "1. Password grant (user1)",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "function decode(t){ const p=t.split('.')[1].replace(/-/g,'+').replace(/_/g,'/'); return JSON.parse(Buffer.from(p,'base64').toString()); }",
+              "pm.test('status 200', () => pm.response.to.have.status(200));",
+              "const r = pm.response.json();",
+              "pm.collectionVariables.set('access_token', r.access_token);",
+              "pm.collectionVariables.set('refresh_token', r.refresh_token);",
+              "const at = decode(r.access_token), rt = decode(r.refresh_token);",
+              "pm.test('access token is a Bearer JWT signed with RS256', () => { pm.expect(r.token_type).to.eql('Bearer'); pm.expect(JSON.parse(Buffer.from(r.access_token.split('.')[0], 'base64').toString()).alg).to.eql('RS256'); });",
+              "pm.test('access token carries realm role USER', () => pm.expect(at.realm_access.roles).to.include('USER'));",
+              "pm.test('refresh token typ is Refresh', () => pm.expect(rt.typ).to.eql('Refresh'));",
+              "console.log('expires_in=' + r.expires_in + 's, refresh_expires_in=' + r.refresh_expires_in + 's');",
+              "console.log('access_token payload', JSON.stringify(at));",
+              "console.log('refresh_token payload', JSON.stringify(rt));",
+              "pm.test('expires_in / refresh_expires_in match realm token settings', () => { pm.expect(r.expires_in).to.be.oneOf([300, 120]); pm.expect(r.refresh_expires_in).to.be.oneOf([1800, 600]); });"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/x-www-form-urlencoded"
+          }
+        ],
+        "url": {
+          "raw": "{{keycloak_url}}/realms/{{realm}}/protocol/openid-connect/token",
+          "host": [
+            "{{keycloak_url}}"
+          ],
+          "path": [
+            "realms",
+            "{{realm}}",
+            "protocol",
+            "openid-connect",
+            "token"
+          ]
+        },
+        "description": "Resource Owner Password Credentials: authentication with username / password.",
+        "body": {
+          "mode": "urlencoded",
+          "urlencoded": [
+            {
+              "key": "grant_type",
+              "value": "password",
+              "type": "text"
+            },
+            {
+              "key": "client_id",
+              "value": "{{client_id}}",
+              "type": "text"
+            },
+            {
+              "key": "client_secret",
+              "value": "{{client_secret}}",
+              "type": "text"
+            },
+            {
+              "key": "username",
+              "value": "user1",
+              "type": "text"
+            },
+            {
+              "key": "password",
+              "value": "{{password}}",
+              "type": "text"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "name": "2. Password grant (admin)",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "function decode(t){ const p=t.split('.')[1].replace(/-/g,'+').replace(/_/g,'/'); return JSON.parse(Buffer.from(p,'base64').toString()); }",
+              "pm.test('status 200', () => pm.response.to.have.status(200));",
+              "const at = decode(pm.response.json().access_token);",
+              "pm.test('admin has ADMIN and USER roles', () => pm.expect(at.realm_access.roles).to.include.members(['ADMIN','USER']));"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/x-www-form-urlencoded"
+          }
+        ],
+        "url": {
+          "raw": "{{keycloak_url}}/realms/{{realm}}/protocol/openid-connect/token",
+          "host": [
+            "{{keycloak_url}}"
+          ],
+          "path": [
+            "realms",
+            "{{realm}}",
+            "protocol",
+            "openid-connect",
+            "token"
+          ]
+        },
+        "description": "Same flow with the admin user: the token contains both USER and ADMIN roles.",
+        "body": {
+          "mode": "urlencoded",
+          "urlencoded": [
+            {
+              "key": "grant_type",
+              "value": "password",
+              "type": "text"
+            },
+            {
+              "key": "client_id",
+              "value": "{{client_id}}",
+              "type": "text"
+            },
+            {
+              "key": "client_secret",
+              "value": "{{client_secret}}",
+              "type": "text"
+            },
+            {
+              "key": "username",
+              "value": "admin",
+              "type": "text"
+            },
+            {
+              "key": "password",
+              "value": "{{password}}",
+              "type": "text"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "name": "3. Refresh token grant",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "function decode(t){ const p=t.split('.')[1].replace(/-/g,'+').replace(/_/g,'/'); return JSON.parse(Buffer.from(p,'base64').toString()); }",
+              "pm.collectionVariables.set('used_refresh_token', pm.collectionVariables.get('refresh_token'));",
+              "pm.test('status 200', () => pm.response.to.have.status(200));",
+              "const r = pm.response.json();",
+              "pm.test('a new access token is issued', () => pm.expect(r.access_token).to.not.eql(pm.collectionVariables.get('access_token')));",
+              "pm.test('same SSO session', () => pm.expect(decode(r.access_token).sid).to.eql(decode(pm.collectionVariables.get('access_token')).sid));",
+              "pm.collectionVariables.set('access_token', r.access_token);",
+              "pm.collectionVariables.set('refresh_token', r.refresh_token);"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/x-www-form-urlencoded"
+          }
+        ],
+        "url": {
+          "raw": "{{keycloak_url}}/realms/{{realm}}/protocol/openid-connect/token",
+          "host": [
+            "{{keycloak_url}}"
+          ],
+          "path": [
+            "realms",
+            "{{realm}}",
+            "protocol",
+            "openid-connect",
+            "token"
+          ]
+        },
+        "description": "Get a new access token without sending the password again.",
+        "body": {
+          "mode": "urlencoded",
+          "urlencoded": [
+            {
+              "key": "grant_type",
+              "value": "refresh_token",
+              "type": "text"
+            },
+            {
+              "key": "client_id",
+              "value": "{{client_id}}",
+              "type": "text"
+            },
+            {
+              "key": "client_secret",
+              "value": "{{client_secret}}",
+              "type": "text"
+            },
+            {
+              "key": "refresh_token",
+              "value": "{{refresh_token}}",
+              "type": "text"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "name": "4. Client credentials grant",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "function decode(t){ const p=t.split('.')[1].replace(/-/g,'+').replace(/_/g,'/'); return JSON.parse(Buffer.from(p,'base64').toString()); }",
+              "pm.test('status 200', () => pm.response.to.have.status(200));",
+              "const r = pm.response.json(); const at = decode(r.access_token);",
+              "pm.test('subject is the service account', () => pm.expect(at.preferred_username).to.eql('service-account-' + pm.environment.get('client_id')));",
+              "pm.test('no refresh token for client_credentials', () => pm.expect(r.refresh_token).to.be.undefined);"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/x-www-form-urlencoded"
+          }
+        ],
+        "url": {
+          "raw": "{{keycloak_url}}/realms/{{realm}}/protocol/openid-connect/token",
+          "host": [
+            "{{keycloak_url}}"
+          ],
+          "path": [
+            "realms",
+            "{{realm}}",
+            "protocol",
+            "openid-connect",
+            "token"
+          ]
+        },
+        "description": "Machine-to-machine authentication with client_id / client_secret (service account).",
+        "body": {
+          "mode": "urlencoded",
+          "urlencoded": [
+            {
+              "key": "grant_type",
+              "value": "client_credentials",
+              "type": "text"
+            },
+            {
+              "key": "client_id",
+              "value": "{{client_id}}",
+              "type": "text"
+            },
+            {
+              "key": "client_secret",
+              "value": "{{client_secret}}",
+              "type": "text"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "name": "5. UserInfo (OIDC)",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('status 200', () => pm.response.to.have.status(200));",
+              "pm.test('preferred_username is user1', () => pm.expect(pm.response.json().preferred_username).to.eql('user1'));"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "Authorization",
+            "value": "Bearer {{access_token}}"
+          }
+        ],
+        "url": {
+          "raw": "{{keycloak_url}}/realms/{{realm}}/protocol/openid-connect/userinfo",
+          "host": [
+            "{{keycloak_url}}"
+          ],
+          "path": [
+            "realms",
+            "{{realm}}",
+            "protocol",
+            "openid-connect",
+            "userinfo"
+          ]
+        },
+        "description": "OIDC userinfo endpoint called with the access token."
+      }
+    },
+    {
+      "name": "6. Wrong password",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('status 401', () => pm.response.to.have.status(401));",
+              "pm.test('invalid_grant', () => pm.expect(pm.response.json().error).to.eql('invalid_grant'));"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/x-www-form-urlencoded"
+          }
+        ],
+        "url": {
+          "raw": "{{keycloak_url}}/realms/{{realm}}/protocol/openid-connect/token",
+          "host": [
+            "{{keycloak_url}}"
+          ],
+          "path": [
+            "realms",
+            "{{realm}}",
+            "protocol",
+            "openid-connect",
+            "token"
+          ]
+        },
+        "description": "Negative test: Keycloak answers 401 invalid_grant.",
+        "body": {
+          "mode": "urlencoded",
+          "urlencoded": [
+            {
+              "key": "grant_type",
+              "value": "password",
+              "type": "text"
+            },
+            {
+              "key": "client_id",
+              "value": "{{client_id}}",
+              "type": "text"
+            },
+            {
+              "key": "client_secret",
+              "value": "{{client_secret}}",
+              "type": "text"
+            },
+            {
+              "key": "username",
+              "value": "user1",
+              "type": "text"
+            },
+            {
+              "key": "password",
+              "value": "wrong",
+              "type": "text"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "name": "7. Reuse a consumed refresh token (Revoke Refresh Token = ON)",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('status 400: refresh token already used', () => pm.response.to.have.status(400));",
+              "pm.test('invalid_grant', () => pm.expect(pm.response.json().error).to.eql('invalid_grant'));"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/x-www-form-urlencoded"
+          }
+        ],
+        "body": {
+          "mode": "urlencoded",
+          "urlencoded": [
+            {
+              "key": "grant_type",
+              "value": "refresh_token",
+              "type": "text"
+            },
+            {
+              "key": "client_id",
+              "value": "{{client_id}}",
+              "type": "text"
+            },
+            {
+              "key": "client_secret",
+              "value": "{{client_secret}}",
+              "type": "text"
+            },
+            {
+              "key": "refresh_token",
+              "value": "{{used_refresh_token}}",
+              "type": "text"
+            }
+          ]
+        },
+        "url": {
+          "raw": "{{keycloak_url}}/realms/{{realm}}/protocol/openid-connect/token",
+          "host": [
+            "{{keycloak_url}}"
+          ],
+          "path": [
+            "realms",
+            "{{realm}}",
+            "protocol",
+            "openid-connect",
+            "token"
+          ]
+        },
+        "description": "Only meaningful after enabling 'Revoke Refresh Token' (Realm settings > Tokens): a refresh token can be used once."
+      }
+    }
+  ],
+  "variable": [
+    {
+      "key": "access_token",
+      "value": ""
+    },
+    {
+      "key": "refresh_token",
+      "value": ""
+    },
+    {
+      "key": "used_refresh_token",
+      "value": ""
+    }
+  ]
+}
