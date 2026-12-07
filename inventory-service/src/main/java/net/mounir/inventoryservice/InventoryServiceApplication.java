@@ -7,8 +7,6 @@ import org.springframework.boot.SpringApplication;
 import org.springframework.boot.autoconfigure.SpringBootApplication;
 import org.springframework.context.annotation.Bean;
 
-import java.util.UUID;
-
 @SpringBootApplication
 public class InventoryServiceApplication {
 
@@ -19,11 +17,11 @@ public class InventoryServiceApplication {
     @Bean
     CommandLineRunner commandLineRunner(ProductRepository productRepository) {
         return args -> {
-            productRepository.save(Product.builder().id(UUID.randomUUID().toString())
+            productRepository.save(Product.builder().id("P01")
                     .name("Computer").price(3200).quantity(11).build());
-            productRepository.save(Product.builder().id(UUID.randomUUID().toString())
+            productRepository.save(Product.builder().id("P02")
                     .name("Printer").price(1299).quantity(10).build());
-            productRepository.save(Product.builder().id(UUID.randomUUID().toString())
+            productRepository.save(Product.builder().id("P03")
                     .name("Smart Phone").price(5400).quantity(25).build());
             productRepository.findAll().forEach(p -> System.out.println(p.getName()));
         };
