@@ -1,0 +1,23 @@
+<div class="card">
+  <div class="card-header"><i class="bi bi-box-seam"></i> Products</div>
+  <div class="card-body">
+    @if (errorMessage()) {
+      <div class="alert alert-danger">{{ errorMessage() }}</div>
+    }
+    <table class="table table-striped align-middle mb-0">
+      <thead>
+        <tr><th>ID</th><th>Name</th><th>Price</th><th>Quantity</th></tr>
+      </thead>
+      <tbody>
+        @for (p of products(); track p.id) {
+          <tr>
+            <td class="text-muted small">{{ p.id }}</td>
+            <td>{{ p.name }}</td>
+            <td>{{ p.price | currency: 'MAD ' }}</td>
+            <td>{{ p.quantity }}</td>
+          </tr>
+        }
+      </tbody>
+    </table>
+  </div>
+</div>
