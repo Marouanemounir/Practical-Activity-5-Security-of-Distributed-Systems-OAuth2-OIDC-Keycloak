@@ -2,7 +2,26 @@
   <div class="container">
     <a class="navbar-brand" routerLink="/"><i class="bi bi-shield-lock"></i> Ecom App</a>
     <ul class="navbar-nav me-auto">
-      <li class="nav-item"><a class="nav-link" routerLink="/products" routerLinkActive="active">Products</a></li>
+      @if (hasRole('USER')) {
+        <li class="nav-item"><a class="nav-link" routerLink="/products" routerLinkActive="active">Products</a></li>
+      }
+    </ul>
+    <ul class="navbar-nav">
+      @if (authenticated()) {
+        <li class="nav-item">
+          <span class="navbar-text me-3">
+            <i class="bi bi-person-circle"></i> {{ profile()?.username }}
+            @for (r of roles(); track r) {
+              @if (r === 'USER' || r === 'ADMIN') {
+                <span class="badge ms-1" [class.text-bg-danger]="r === 'ADMIN'" [class.text-bg-info]="r === 'USER'">{{ r }}</span>
+              }
+            }
+          </span>
+        </li>
+        <li class="nav-item"><button class="btn btn-outline-light btn-sm" (click)="logout()">Logout</button></li>
+      } @else {
+        <li class="nav-item"><button class="btn btn-outline-light btn-sm" (click)="login()">Login</button></li>
+      }
     </ul>
   </div>
 </nav>

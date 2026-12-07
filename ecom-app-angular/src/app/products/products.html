@@ -6,7 +6,7 @@
     }
     <table class="table table-striped align-middle mb-0">
       <thead>
-        <tr><th>ID</th><th>Name</th><th>Price</th><th>Quantity</th></tr>
+        <tr><th>ID</th><th>Name</th><th>Price</th><th>Quantity</th>@if (isAdmin) {<th></th>}</tr>
       </thead>
       <tbody>
         @for (p of products(); track p.id) {
@@ -15,6 +15,11 @@
             <td>{{ p.name }}</td>
             <td>{{ p.price | currency: 'MAD ' }}</td>
             <td>{{ p.quantity }}</td>
+            @if (isAdmin) {
+              <td class="text-end">
+                <button class="btn btn-sm btn-outline-danger" (click)="deleteProduct(p)"><i class="bi bi-trash"></i></button>
+              </td>
+            }
           </tr>
         }
       </tbody>
