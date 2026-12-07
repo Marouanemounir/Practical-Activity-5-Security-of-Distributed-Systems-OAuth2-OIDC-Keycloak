@@ -9,8 +9,8 @@
 
 Module **Systèmes Distribués et DevOps** – ENSET Mohammedia.
 
-Realiser par : Marouane Mounir II-BDCC
-Encadrer par : Mohamed youssfi
+- **Realiser par**: Marouane Mounir, II-BDCC
+- **Encadrer par**: Mohamed youssfi
 
 Ce dépôt contient la réalisation de l'activité pratique sur la sécurisation d'une architecture distribuée :
 
