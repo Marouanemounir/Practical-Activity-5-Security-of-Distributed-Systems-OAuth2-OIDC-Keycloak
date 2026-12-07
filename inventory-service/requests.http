@@ -1,0 +1,25 @@
+### 1. Get an access token from Keycloak (password grant)
+POST http://localhost:8080/realms/bdcc-realm/protocol/openid-connect/token
+Content-Type: application/x-www-form-urlencoded
+
+grant_type=password&client_id=bdcc-client&client_secret={{client_secret}}&username=admin&password=1234
+
+> {% client.global.set("access_token", response.body.access_token); %}
+
+### 2. Without token -> 401
+GET http://localhost:8087/products
+
+### 3. List products (role USER)
+GET http://localhost:8087/products
+Authorization: Bearer {{access_token}}
+
+### 4. Create a product (role ADMIN)
+POST http://localhost:8087/products
+Authorization: Bearer {{access_token}}
+Content-Type: application/json
+
+{"name": "Tablet", "price": 2500, "quantity": 7}
+
+### 5. Inspect the Authentication object built from the JWT
+GET http://localhost:8087/auth
+Authorization: Bearer {{access_token}}
