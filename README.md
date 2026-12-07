@@ -9,6 +9,9 @@
 
 Module **Systèmes Distribués et DevOps** – ENSET Mohammedia.
 
+Realiser par : Marouane Mounir II-BDCC
+Encadrer par : Mohamed youssfi
+
 Ce dépôt contient la réalisation de l'activité pratique sur la sécurisation d'une architecture distribuée :
 
 - **Partie 1** : mise en place de **Keycloak 19** (realm, clients, rôles, utilisateurs) et test des flux **OAuth2 / OpenID Connect** avec Postman (password, refresh token, client credentials), analyse des JWT et réglage de leur durée de vie.
